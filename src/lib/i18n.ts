@@ -186,6 +186,9 @@ export const ENUMS: Record<string, Record<string, { ar: string; en: string }>> =
 /** Error codes → readable message */
 export const ERRORS: Record<string, { ar: string; en: string }> = {
   FORBIDDEN: { ar: "لا تملك صلاحية تنفيذ هذا الإجراء", en: "You are not allowed to do this" },
+  INVALID_JSON: { ar: "صيغة البيانات غير صحيحة", en: "The data is not valid JSON" },
+  ALREADY_IMPORTED: { ar: "يوجد عميل بنفس الاسم — يبدو أن الرحلة مستوردة مسبقاً", en: "A customer with this name already exists — trip seems already imported" },
+  FILE_REQUIRED: { ar: "اختر ملفاً واحداً على الأقل", en: "Choose at least one file" },
   NOT_FOUND: { ar: "العنصر غير موجود أو خارج نطاق صلاحيتك", en: "Not found or outside your access" },
   STAGE_BLOCKED: { ar: "لا يمكن الانتقال للمرحلة قبل استكمال المتطلبات", en: "Requirements for the next stage are not met" },
   CANNOT_APPROVE_OWN: { ar: "لا يمكنك اعتماد عمل قمت بإعداده بنفسك", en: "You cannot approve your own work" },

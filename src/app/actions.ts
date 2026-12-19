@@ -12,6 +12,7 @@ import { ForbiddenError } from "@/lib/rbac";
 import * as crm from "@/server/crm";
 import * as quotes from "@/server/quotes";
 import * as ops from "@/server/operations";
+import * as importer from "@/server/importer";
 import * as fin from "@/server/finance";
 import * as tasks from "@/server/tasks";
 import * as proc from "@/server/procurement";
@@ -236,17 +237,28 @@ export async function customerUpdateAction(fd: FormData) {
 }
 export async function uploadDocumentAction(fd: FormData) {
   return run(fd, async (u) => {
-    const f = fd.get("file");
-    if (!(f instanceof File) || f.size === 0) throw new AppError("FILE_REQUIRED");
-    await ops.storeDocument(u, {
-      file: { name: f.name, type: f.type, bytes: Buffer.from(await f.arrayBuffer()) },
-      customerId: str(fd, "customerId") || null, requestId: str(fd, "requestId") || null, bookingId: str(fd, "bookingId") || null,
-      type: (str(fd, "type") || "OTHER") as never,
-    });
+    const files = fd.getAll("file").filter((f): f is File => f instanceof File && f.size > 0);
+    if (!files.length) throw new AppError("FILE_REQUIRED");
+    for (const f of files) {
+      await ops.storeDocument(u, {
+        file: { name: f.name, type: f.type, bytes: Buffer.from(await f.arrayBuffer()) },
+        customerId: str(fd, "customerId") || null, requestId: str(fd, "requestId") || null, bookingId: str(fd, "bookingId") || null,
+        type: (str(fd, "type") || "OTHER") as never,
+      });
+    }
   });
 }
 export async function publishDocumentAction(fd: FormData) {
   return run(fd, async (u) => { await ops.publishDocument(u, str(fd, "id"), str(fd, "visible") === "1"); });
+}
+
+export async function importTripAction(fd: FormData) {
+  return run(fd, async (u) => {
+    let data: unknown;
+    try { data = JSON.parse(str(fd, "json")); } catch { throw new AppError("INVALID_JSON"); }
+    const r = await importer.importTrip(u, data);
+    return `/requests/${r.requestId}?ok=1`;
+  });
 }
 
 /* ───────────── finance ───────────── */

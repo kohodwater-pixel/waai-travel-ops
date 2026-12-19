@@ -33,7 +33,7 @@ export function UploadForm({ t, e, customerId, requestId, bookings, back }: { t:
       <input type="hidden" name="back" value={back} />
       <Select name="type" options={DOC_TYPES.map((d) => ({ value: d, label: e("docType", d) }))} />
       {bookings && <Select name="bookingId" options={bookings.map((b) => ({ value: b.id, label: `${b.code} ${b.title}` }))} placeholder={`${t("booking")} —`} />}
-      <Input type="file" name="file" required accept="application/pdf,image/*" className={bookings ? "" : "sm:col-span-2"} />
+      <Input type="file" name="file" multiple required accept="application/pdf,image/*" className={bookings ? "" : "sm:col-span-2"} />
       <SubmitButton className={btnClass("secondary")}>{t("upload")}</SubmitButton>
     </form>
   );

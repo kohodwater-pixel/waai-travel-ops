@@ -46,6 +46,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     { label: t("adminGroup"), items: [
       ...(allow("users:manage") ? [{ href: "/admin/users", label: t("users"), icon: "users" }] : []),
       ...(allow("settings:manage") ? [{ href: "/admin/settings", label: t("settings"), icon: "gear" }] : []),
+      ...(user.role === "SUPER_ADMIN" ? [{ href: "/admin/import", label: locale === "ar" ? "استيراد رحلة" : "Import trip", icon: "inbox" }] : []),
       ...(allow("audit:read") ? [{ href: "/admin/audit", label: t("audit"), icon: "shield" }] : []),
     ] },
   ].filter((g) => g.items.length);
