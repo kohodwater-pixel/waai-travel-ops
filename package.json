@@ -11,7 +11,8 @@
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx src/db/seed.ts",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "start:prod": "npm run db:migrate && npm run db:seed && next start -H 0.0.0.0"
   },
   "dependencies": {
     "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
@@ -26,7 +27,9 @@
     "react-dom": "19.1.0",
     "recharts": "^3.11.3",
     "server-only": "^0.0.1",
-    "zod": "^4.6.7"
+    "zod": "^4.6.7",
+    "drizzle-kit": "^0.31.11",
+    "tsx": "^4.23.16"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
@@ -37,11 +40,9 @@
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "drizzle-kit": "^0.31.11",
     "eslint": "^9",
     "eslint-config-next": "15.5.31",
     "tailwindcss": "^4",
-    "tsx": "^4.23.16",
     "typescript": "^5",
     "vite": "^6.4.6",
     "vitest": "^3.2.7"
