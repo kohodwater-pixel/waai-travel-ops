@@ -1,3 +1,4 @@
+export const TZ = process.env.APP_TIMEZONE || "Asia/Riyadh";
 import "server-only";
 import { requireUser } from "./auth";
 import { getI18n } from "./i18n-server";
@@ -15,7 +16,7 @@ export async function pageCtx(perm?: Permission, sp?: SP) {
   const flash = { ok: one("ok") ? i.t("saved") : null, error: errorText(one("error"), i.locale) };
   const loc = i.locale === "ar" ? "ar-SA-u-nu-latn-ca-gregory" : "en-GB";
   const date = (d: Date | string | null | undefined) => (d ? new Intl.DateTimeFormat(loc, { day: "2-digit", month: "short", year: "numeric" }).format(new Date(d)) : "—");
-  const dateTime = (d: Date | string | null | undefined) => (d ? new Intl.DateTimeFormat(loc, { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(d)) : "—");
+  const dateTime = (d: Date | string | null | undefined) => (d ? new Intl.DateTimeFormat(loc, { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: TZ }).format(new Date(d)) : "—");
   const money = (v: string | number | null | undefined, cur = "SAR") => fmtMoney(v, cur, i.locale);
   const duration = (from: Date | string, to: Date | string | null = null) => {
     const ms = (to ? new Date(to) : new Date()).getTime() - new Date(from).getTime();

@@ -24,7 +24,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
   const greeting = c.locale === "ar" ? `أهلاً ${user.name}` : `Welcome, ${user.name}`;
   return (
     <>
-      <PageHeader title={greeting} subtitle={new Intl.DateTimeFormat(c.locale === "ar" ? "ar-SA-u-ca-gregory" : "en-GB", { dateStyle: "full" }).format(new Date())}
+      <PageHeader title={greeting} subtitle={new Intl.DateTimeFormat(c.locale === "ar" ? "ar-SA-u-ca-gregory" : "en-GB", { dateStyle: "full", timeZone: "Asia/Riyadh" }).format(new Date())}
         actions={<>
           {allow("customers:write") && <LinkButton href="/customers/new" variant="secondary">{t("newCustomer")}</LinkButton>}
           {allow("requests:write") && <LinkButton href="/requests/new">{t("newRequest")}</LinkButton>}
