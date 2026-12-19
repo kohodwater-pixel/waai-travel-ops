@@ -63,7 +63,7 @@ export default async function QuotePage({ params, searchParams }: { params: Prom
               </div>
             ))}
             <Input name="reason" required placeholder={locale === "ar" ? "سبب التعديل" : "Reason"} />
-            <SubmitButton className={btnClass("primary")} confirm={locale === "ar" ? "تأكيد تعديل السعر وإصدار فاتورة بديلة؟" : "Revise price and reissue invoice?"}>{locale === "ar" ? "تعديل السعر" : "Revise price"}</SubmitButton>
+            <SubmitButton className={btnClass("primary")}>{locale === "ar" ? "تعديل السعر" : "Revise price"}</SubmitButton>
           </form>
         </Card>
       )}
