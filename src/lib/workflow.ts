@@ -113,3 +113,4 @@ export function transitionBlockers(from: Stage, to: Stage, c: GuardContext): str
 export function daysBetween(a: Date, b: Date) {
   return Math.max(0, (b.getTime() - a.getTime()) / 86_400_000);
 }
+export const SERVICES = ["FLIGHT", "HOTEL", "VISA", "TRANSPORT", "TOUR", "INSURANCE", "OTHER"] as const;

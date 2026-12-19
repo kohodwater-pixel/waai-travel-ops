@@ -22,6 +22,7 @@ export type SessionUser = {
   email: string;
   role: Role;
   departmentId: string | null;
+  deptCode: string | null;
   locale: "ar" | "en";
 };
 
@@ -59,11 +60,11 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   try {
     const { payload } = await jwtVerify(token, secret());
     if (!payload.sub) return null;
-    const u = await db.query.users.findFirst({ where: eq(schema.users.id, payload.sub) });
+    const u = await db.query.users.findFirst({ where: eq(schema.users.id, payload.sub), with: { department: true } });
     if (!u || !u.active) return null;
     return {
       id: u.id, name: u.name, email: u.email, role: u.role,
-      departmentId: u.departmentId, locale: (u.locale === "en" ? "en" : "ar"),
+      departmentId: u.departmentId, deptCode: u.department?.code ?? null, locale: (u.locale === "en" ? "en" : "ar"),
     };
   } catch {
     return null;
@@ -74,7 +75,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
 export async function requireUser(perm?: Permission): Promise<SessionUser> {
   const u = await getSessionUser();
   if (!u) redirect("/login");
-  if (perm && !can(u.role, perm)) redirect("/forbidden");
+  if (perm && !can(u.role, perm, u.deptCode)) redirect("/forbidden");
   return u;
 }
 
@@ -82,7 +83,7 @@ export async function requireUser(perm?: Permission): Promise<SessionUser> {
 export async function assertUser(perm?: Permission): Promise<SessionUser> {
   const u = await getSessionUser();
   if (!u) throw new Error("UNAUTHENTICATED");
-  if (perm && !can(u.role, perm)) throw new ForbiddenError(perm);
+  if (perm && !can(u.role, perm, u.deptCode)) throw new ForbiddenError(perm);
   return u;
 }
 
