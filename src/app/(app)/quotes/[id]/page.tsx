@@ -6,7 +6,8 @@ import { pageCtx, type SP } from "@/lib/page";
 import { quoteWithItems } from "@/server/quotes";
 import { ActionForm, Badge, Card, Flash, Input, KV, PageHeader, Select, Table, Td, toneFor } from "@/components/ui";
 import { QuoteForm } from "@/components/quote-form";
-import { quoteWorkflowAction, updateQuoteAction } from "@/app/actions";
+import { quoteWorkflowAction, reviseQuoteAction, updateQuoteAction } from "@/app/actions";
+import { SubmitButton, btnClass } from "@/components/ui";
 
 export default async function QuotePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<SP> }) {
   const { id } = await params;
@@ -45,6 +46,25 @@ export default async function QuotePage({ params, searchParams }: { params: Prom
             <ActionForm action={quoteWorkflowAction} hidden={{ id, op: "accepted", back }} label={t("customerAccepted")}><Input name="comment" placeholder={t("notes")} className="w-56" /></ActionForm>
             <ActionForm action={quoteWorkflowAction} hidden={{ id, op: "declined", back }} label={t("customerRejected")} variant="danger" />
           </div>
+        </Card>
+      )}
+      {q.status === "ACCEPTED" && user.role === "SUPER_ADMIN" && (
+        <Card className="mb-6" title={locale === "ar" ? "تعديل سعر البيع بعد القبول" : "Revise price after acceptance"}>
+          <p className="mb-3 text-sm text-ink-500">{locale === "ar"
+            ? "ينشئ نسخة جديدة من العرض بالسعر الجديد، ويلغي الفاتورة الحالية ويصدر بديلة، وينقل نفس الدفعات إليها. كل خطوة تُسجَّل في سجل التدقيق."
+            : "Creates a new quote version, voids the current invoice, issues a replacement and moves the same payments to it. Every step is audited."}</p>
+          <form action={reviseQuoteAction} className="space-y-3">
+            <input type="hidden" name="id" value={id} /><input type="hidden" name="back" value={back} /><input type="hidden" name="count" value={q.items.length} />
+            {q.items.map((i, k) => (
+              <div key={i.id} className="grid gap-2 sm:grid-cols-3 sm:items-center">
+                <span className="text-sm">{i.description} <span className="num text-ink-400">× {Number(i.quantity)}</span></span>
+                <Input name={`price_${k}`} type="number" step="0.01" min="0" required defaultValue={Number(i.unitPrice)} aria-label={t("unitPrice")} />
+                <Input name={`cost_${k}`} type="number" step="0.01" min="0" required defaultValue={Number(i.unitCost)} aria-label={t("unitCost")} />
+              </div>
+            ))}
+            <Input name="reason" required placeholder={locale === "ar" ? "سبب التعديل" : "Reason"} />
+            <SubmitButton className={btnClass("primary")} confirm={locale === "ar" ? "تأكيد تعديل السعر وإصدار فاتورة بديلة؟" : "Revise price and reissue invoice?"}>{locale === "ar" ? "تعديل السعر" : "Revise price"}</SubmitButton>
+          </form>
         </Card>
       )}
       <div className="grid gap-6 xl:grid-cols-3">

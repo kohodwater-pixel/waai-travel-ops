@@ -186,6 +186,7 @@ export const ENUMS: Record<string, Record<string, { ar: string; en: string }>> =
 /** Error codes → readable message */
 export const ERRORS: Record<string, { ar: string; en: string }> = {
   FORBIDDEN: { ar: "لا تملك صلاحية تنفيذ هذا الإجراء", en: "You are not allowed to do this" },
+  QUOTE_NOT_ACCEPTED: { ar: "العرض غير مقبول من العميل", en: "The quote is not accepted" },
   INVALID_JSON: { ar: "صيغة البيانات غير صحيحة", en: "The data is not valid JSON" },
   ALREADY_IMPORTED: { ar: "يوجد عميل بنفس الاسم — يبدو أن الرحلة مستوردة مسبقاً", en: "A customer with this name already exists — trip seems already imported" },
   FILE_REQUIRED: { ar: "اختر ملفاً واحداً على الأقل", en: "Choose at least one file" },

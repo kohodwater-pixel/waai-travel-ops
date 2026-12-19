@@ -13,6 +13,7 @@ import * as crm from "@/server/crm";
 import * as quotes from "@/server/quotes";
 import * as ops from "@/server/operations";
 import * as importer from "@/server/importer";
+import * as revise from "@/server/revise";
 import * as fin from "@/server/finance";
 import * as tasks from "@/server/tasks";
 import * as proc from "@/server/procurement";
@@ -250,6 +251,15 @@ export async function uploadDocumentAction(fd: FormData) {
 }
 export async function publishDocumentAction(fd: FormData) {
   return run(fd, async (u) => { await ops.publishDocument(u, str(fd, "id"), str(fd, "visible") === "1"); });
+}
+
+export async function reviseQuoteAction(fd: FormData) {
+  return run(fd, async (u) => {
+    const n = Number(str(fd, "count"));
+    const items = Array.from({ length: n }, (_, k) => ({ unitPrice: str(fd, `price_${k}`), unitCost: str(fd, `cost_${k}`) }));
+    const r = await revise.reviseAcceptedQuote(u, str(fd, "id"), { reason: str(fd, "reason"), items });
+    return `/quotes/${r.quoteId}?ok=1`;
+  });
 }
 
 export async function importTripAction(fd: FormData) {
