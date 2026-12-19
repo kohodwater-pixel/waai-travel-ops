@@ -14,7 +14,9 @@ import * as fin from "./finance";
  */
 export const reviseInput = z.object({
   reason: z.string().trim().min(3).max(500),
-  items: z.array(z.object({ unitPrice: z.coerce.number().nonnegative(), unitCost: z.coerce.number().nonnegative() })).min(1),
+  items: z.array(z.object({ unitPrice: z.coerce.number().nonnegative(), unitCost: z.coerce.number().nonnegative(), description: z.string().trim().max(500).optional() })).min(1),
+  terms: z.string().max(5000).optional(),
+  invoiceNotes: z.string().max(5000).optional(),
 });
 
 export async function reviseAcceptedQuote(actor: Actor, quoteId: string, raw: z.input<typeof reviseInput>) {
@@ -27,8 +29,8 @@ export async function reviseAcceptedQuote(actor: Actor, quoteId: string, raw: z.
   // 1. new version with the revised prices
   const v2 = await quotes.createQuote(actor, old.requestId, {
     title: old.title, currency: old.currency, discount: Number(old.discount), vatRate: Number(old.vatRate),
-    validUntil: null, terms: old.terms, notesForCustomer: old.notesForCustomer,
-    items: old.items.map((i, k) => ({ type: i.type, description: i.description, quantity: Number(i.quantity), unitPrice: d.items[k].unitPrice, unitCost: d.items[k].unitCost })),
+    validUntil: null, terms: d.terms ?? old.terms, notesForCustomer: old.notesForCustomer,
+    items: old.items.map((i, k) => ({ type: i.type, description: d.items[k].description || i.description, quantity: Number(i.quantity), unitPrice: d.items[k].unitPrice, unitCost: d.items[k].unitCost })),
   });
   await quotes.submitQuoteForApproval(actor, v2.id);
   await quotes.decideQuote(actor, v2.id, true, `تعديل السعر: ${d.reason}`);
@@ -51,7 +53,8 @@ export async function reviseAcceptedQuote(actor: Actor, quoteId: string, raw: z.
   if (oldInv) {
     const inv = await fin.draftInvoiceFromQuote(actor, old.requestId);
     newInvoiceId = inv!.id;
-    if (oldInv.notes) await db.update(schema.invoices).set({ notes: oldInv.notes }).where(eq(schema.invoices.id, newInvoiceId));
+    const notes = d.invoiceNotes ?? oldInv.notes;
+    if (notes) await db.update(schema.invoices).set({ notes }).where(eq(schema.invoices.id, newInvoiceId));
     await fin.submitInvoice(actor, newInvoiceId);
     await fin.decideInvoice(actor, newInvoiceId, true, `تعديل السعر: ${d.reason}`);
     let due = toCents(inv!.total);

@@ -7,7 +7,7 @@ import { quoteWithItems } from "@/server/quotes";
 import { ActionForm, Badge, Card, Flash, Input, KV, PageHeader, Select, Table, Td, toneFor } from "@/components/ui";
 import { QuoteForm } from "@/components/quote-form";
 import { quoteWorkflowAction, reviseQuoteAction, updateQuoteAction } from "@/app/actions";
-import { SubmitButton, btnClass } from "@/components/ui";
+import { SubmitButton, Textarea, btnClass } from "@/components/ui";
 
 export default async function QuotePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<SP> }) {
   const { id } = await params;
@@ -57,11 +57,13 @@ export default async function QuotePage({ params, searchParams }: { params: Prom
             <input type="hidden" name="id" value={id} /><input type="hidden" name="back" value={back} /><input type="hidden" name="count" value={q.items.length} />
             {q.items.map((i, k) => (
               <div key={i.id} className="grid gap-2 sm:grid-cols-3 sm:items-center">
-                <span className="text-sm">{i.description} <span className="num text-ink-400">× {Number(i.quantity)}</span></span>
+                <Input name={`desc_${k}`} required defaultValue={i.description} aria-label={t("description")} />
                 <Input name={`price_${k}`} type="number" step="0.01" min="0" required defaultValue={Number(i.unitPrice)} aria-label={t("unitPrice")} />
                 <Input name={`cost_${k}`} type="number" step="0.01" min="0" required defaultValue={Number(i.unitCost)} aria-label={t("unitCost")} />
               </div>
             ))}
+            <Textarea name="terms" defaultValue={q.terms ?? ""} placeholder={t("terms")} />
+            <Input name="invoiceNotes" placeholder={locale === "ar" ? "ملاحظة الفاتورة البديلة (اختياري)" : "Replacement invoice note (optional)"} />
             <Input name="reason" required placeholder={locale === "ar" ? "سبب التعديل" : "Reason"} />
             <SubmitButton className={btnClass("primary")}>{locale === "ar" ? "تعديل السعر" : "Revise price"}</SubmitButton>
           </form>

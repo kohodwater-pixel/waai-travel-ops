@@ -256,8 +256,8 @@ export async function publishDocumentAction(fd: FormData) {
 export async function reviseQuoteAction(fd: FormData) {
   return run(fd, async (u) => {
     const n = Number(str(fd, "count"));
-    const items = Array.from({ length: n }, (_, k) => ({ unitPrice: str(fd, `price_${k}`), unitCost: str(fd, `cost_${k}`) }));
-    const r = await revise.reviseAcceptedQuote(u, str(fd, "id"), { reason: str(fd, "reason"), items });
+    const items = Array.from({ length: n }, (_, k) => ({ unitPrice: str(fd, `price_${k}`), unitCost: str(fd, `cost_${k}`), description: str(fd, `desc_${k}`) }));
+    const r = await revise.reviseAcceptedQuote(u, str(fd, "id"), { reason: str(fd, "reason"), items, terms: str(fd, "terms"), invoiceNotes: str(fd, "invoiceNotes") || undefined });
     return `/quotes/${r.quoteId}?ok=1`;
   });
 }
