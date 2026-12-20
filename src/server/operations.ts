@@ -17,9 +17,9 @@ export const bookingInput = z.object({
   title: z.string().trim().min(2).max(300),
   supplierId: z.string().uuid().optional().nullable().or(z.literal("")).transform((v) => v || null),
   reference: z.string().trim().max(64).optional().nullable().transform((v) => v || null),
-  serviceDate: z.string().optional().nullable().transform((v) => (v ? new Date(v) : null)),
-  serviceEndDate: z.string().optional().nullable().transform((v) => (v ? new Date(v) : null)),
-  optionDeadline: z.string().optional().nullable().transform((v) => (v ? new Date(v) : null)),
+  serviceDate: z.string().optional().nullable().transform(riyadhDate),
+  serviceEndDate: z.string().optional().nullable().transform(riyadhDate),
+  optionDeadline: z.string().optional().nullable().transform(riyadhDate),
   pax: z.coerce.number().int().min(1).default(1),
   cost: z.coerce.number().nonnegative().default(0),
   sellPrice: z.coerce.number().nonnegative().default(0),
@@ -27,6 +27,12 @@ export const bookingInput = z.object({
   details: z.string().max(5000).optional().nullable(),
   assigneeId: z.string().uuid().optional().nullable().or(z.literal("")).transform((v) => v || null),
 });
+
+/** Form datetime-local values carry no zone: they are Riyadh time. */
+function riyadhDate(v?: string | null) {
+  if (!v) return null;
+  return new Date(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v) ? `${v}:00+03:00` : v);
+}
 
 export async function createBooking(actor: Actor, requestId: string, raw: z.input<typeof bookingInput>) {
   ensure(actor, "bookings:write");

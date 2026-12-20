@@ -194,7 +194,7 @@ export default async function RequestPage({ params, searchParams }: { params: Pr
             <Table head={[t("code"), t("type"), t("title"), t("supplier"), t("serviceDate"), t("reference"), t("status"), ""]} empty={t("empty")}>
               {bookings.map(({ b, supplierName }) => (
                 <tr key={b.id}>
-                  <Td className="num text-xs">{b.code}</Td><Td>{e("bookingType", b.type)}</Td><Td className="max-w-[14rem] truncate">{b.title}</Td>
+                  <Td className="num text-xs"><Link className="text-brand-700 underline" href={`/bookings/${b.id}`}>{b.code}</Link></Td><Td>{e("bookingType", b.type)}</Td><Td className="max-w-[14rem] truncate">{b.title}</Td>
                   <Td className="text-xs">{supplierName ?? "—"}</Td><Td className="text-xs">{date(b.serviceDate)}</Td><Td className="num text-xs">{b.reference ?? "—"}</Td>
                   <Td><Badge tone={toneFor(b.status)}>{e("bookingStatus", b.status)}</Badge></Td>
                   <Td>{allow("bookings:write") && b.status !== "CANCELLED" && (
